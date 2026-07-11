@@ -26,6 +26,29 @@ const mockData = {
 import "./App.css";
 
 const API_BASE = "http://localhost:4040";
+const defaultNotificationSettings = {
+    excessExpenses: true,
+    contasAlerts: true,
+};
+
+const getUserStorageKey = (user, prefix) => {
+    const userId = user?.id ?? user?.email;
+    return userId ? `${prefix}:${String(userId)}` : null;
+};
+
+const getStoredUserValue = (user, prefix, fallback) => {
+    const storageKey = getUserStorageKey(user, prefix);
+    if (!storageKey) return fallback;
+
+    const stored = localStorage.getItem(storageKey);
+    if (!stored) return fallback;
+
+    try {
+        return JSON.parse(stored);
+    } catch {
+        return fallback;
+    }
+};
 
 function App() {
 
@@ -50,21 +73,10 @@ function App() {
     const [userProfile, setUserProfile] = useState(mockData.userProfile);
 
     // Global notifications
-    const [notifications, setNotifications] = useState(() => {
-        const stored = localStorage.getItem("notifications");
-        if (stored) return JSON.parse(stored);
-        return [];
-    });
+    const [notifications, setNotifications] = useState(() => getStoredUserValue(authUser, "notifications", []));
 
     // Notification settings
-    const [notificationSettings, setNotificationSettings] = useState(() => {
-        const stored = localStorage.getItem("notificationSettings");
-        if (stored) return JSON.parse(stored);
-        return {
-            excessExpenses: true,
-            contasAlerts: true,
-        };
-    });
+    const [notificationSettings, setNotificationSettings] = useState(() => getStoredUserValue(authUser, "notificationSettings", defaultNotificationSettings));
 
     const pageHeaders = {
         dashboard: "Dashboard",
@@ -156,6 +168,8 @@ function App() {
         setAuthToken(null);
         setAuthUser(null);
         setUserSignedOut(true);
+        setNotifications([]);
+        setNotificationSettings(defaultNotificationSettings);
         setTheme("light");
         setUserProfile(mockData.userProfile);
         setItems(mockData.items);
@@ -186,6 +200,17 @@ function App() {
             localStorage.removeItem("userSignedOut");
         }
     }, [userSignedOut]);
+
+    useEffect(() => {
+        if (!authUser) {
+            setNotifications([]);
+            setNotificationSettings(defaultNotificationSettings);
+            return;
+        }
+
+        setNotifications(getStoredUserValue(authUser, "notifications", []));
+        setNotificationSettings(getStoredUserValue(authUser, "notificationSettings", defaultNotificationSettings));
+    }, [authUser?.id, authUser?.email]);
 
     useEffect(() => {
         if (!authToken) {
@@ -219,13 +244,23 @@ function App() {
 
     // Persist notifications to localStorage
     useEffect(() => {
-        localStorage.setItem("notifications", JSON.stringify(notifications));
-    }, [notifications]);
+        const storageKey = getUserStorageKey(authUser, "notifications");
+        if (!storageKey) {
+            localStorage.removeItem("notifications");
+            return;
+        }
+        localStorage.setItem(storageKey, JSON.stringify(notifications));
+    }, [authUser, notifications]);
 
     // Persist notification settings to localStorage
     useEffect(() => {
-        localStorage.setItem("notificationSettings", JSON.stringify(notificationSettings));
-    }, [notificationSettings]);
+        const storageKey = getUserStorageKey(authUser, "notificationSettings");
+        if (!storageKey) {
+            localStorage.removeItem("notificationSettings");
+            return;
+        }
+        localStorage.setItem(storageKey, JSON.stringify(notificationSettings));
+    }, [authUser, notificationSettings]);
 
     // initial skeleton on first load
     useEffect(() => {

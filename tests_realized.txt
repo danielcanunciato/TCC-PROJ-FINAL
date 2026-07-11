@@ -3,6 +3,7 @@
 >> Até o presente momento os usuários foram criados corretamente, e as suas informações estão sendo corretamente atualizadas ou alteradas pela API quando o usuário efetua alguma mudança pelas configurações
 >> Foi testado a criação de transações para ver se estão sendo criadas corretamente, e estão sendo criadas como intencionadas, porém, não estão sendo salvas no banco de dados como deveria.
 >> As transações agora estão sendo atualizadas corretamente no banco quando efetuado alguma deleção e/ou edição em uma transação.
+>> Foi testado o Centro de Notificações e foi localizado um problema onde a mesma notificação aparecia entre as contas, foi solucionado no commit "Finalizado problema encontrado no Centro de Notificações"
 
 PROMPTS USADO
 Prompt 1
@@ -41,3 +42,6 @@ To give more context of the dynamic icon, if the user's first name is Daniel and
 
 Prompt 6:
 fix the "Selecionar" to be a calendar icon which you can pick the date just like before, add auto-formatting to dates and cleanup modal content after creating transaction or cancelling transaction, also add a confirm modal when creating where if you confirm itll create, cancelling the confirmation modal itll return you to the create transaciton modal
+
+Prompt 7:
+make the Centro de Notificações only appear for the user logged in, so the notifications differs from each account
